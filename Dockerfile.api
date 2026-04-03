@@ -1,15 +1,8 @@
-# Real post-quantum crypto (ML-KEM via liboqs) for the Observatory.
-# Native liboqs is built here so liboqs-python does not rely on fragile auto-install.
+# FastAPI + liboqs for kalyxpq.
 FROM python:3.12-slim-bookworm
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
-    git \
-    cmake \
-    ninja-build \
-    build-essential \
-    libssl-dev \
-    ca-certificates \
-    curl \
+    git cmake ninja-build build-essential libssl-dev ca-certificates \
     && rm -rf /var/lib/apt/lists/*
 
 RUN git clone --depth 1 https://github.com/open-quantum-safe/liboqs.git /tmp/liboqs \
@@ -25,15 +18,9 @@ RUN git clone --depth 1 https://github.com/open-quantum-safe/liboqs.git /tmp/lib
 ENV OQS_INSTALL_PATH=/usr/local
 
 WORKDIR /app
-
-COPY requirements.txt .
+COPY backend/requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
+COPY backend/app ./app
 
-COPY main.py .
-
-EXPOSE 8501
-
-HEALTHCHECK --interval=30s --timeout=10s --start-period=60s --retries=3 \
-    CMD curl -fsS http://127.0.0.1:8501/_stcore/health || exit 1
-
-CMD ["streamlit", "run", "main.py", "--server.address=0.0.0.0", "--server.port=8501"]
+EXPOSE 8000
+CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]

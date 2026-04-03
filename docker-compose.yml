@@ -1,7 +1,21 @@
 services:
-  observatory:
-    build: .
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile.api
     ports:
-      - "8501:8501"
+      - "8000:8000"
     environment:
-      - OQS_INSTALL_PATH=/usr/local
+      OQS_INSTALL_PATH: /usr/local
+      CORS_ORIGINS: http://localhost:3000,http://127.0.0.1:3000
+
+  web:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+      args:
+        NEXT_PUBLIC_API_URL: http://localhost:8000
+    ports:
+      - "3000:3000"
+    depends_on:
+      - api
