@@ -1,0 +1,7 @@
+services:
+  observatory:
+    build: .
+    ports:
+      - "8501:8501"
+    environment:
+      - OQS_INSTALL_PATH=/usr/local
